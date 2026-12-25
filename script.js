@@ -1,0 +1,308 @@
+const form = document.querySelector('#contact-form');
+const statusText = document.querySelector('#form-status');
+
+form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const { name, email, message } = form.elements;
+    const subject = encodeURIComponent('Portfolio message from ' + name.value.trim());
+    const body = encodeURIComponent(message.value.trim() + '\n\n' + name.value.trim() + '\n' + email.value.trim());
+    const address = 'abdallahnoureldin10@gmail.com';
+
+    window.location.href = 'mailto:' + address + '?subject=' + subject + '&body=' + body;
+    statusText.textContent = 'Press send in your email app. If it did not open, write to ' + address;
+});
+
+const themeButton = document.querySelector('#theme-button');
+
+themeButton.addEventListener('click', function () {
+    document.body.classList.toggle('dark');
+
+    if (document.body.classList.contains('dark')) {
+        themeButton.textContent = 'Light mode';
+    } else {
+        themeButton.textContent = 'Dark mode';
+    }
+});
+
+function createSlider(suffix, images, name) {
+    const slide = document.querySelector('#slide' + suffix);
+    const counter = document.querySelector('#counter' + suffix);
+    let current = 0;
+
+    function show(step) {
+        current = (current + step + images.length) % images.length;
+        slide.src = images[current];
+        slide.alt = name + ' screenshot ' + (current + 1);
+        counter.textContent = (current + 1) + ' / ' + images.length;
+    }
+
+    document.querySelector('#next' + suffix).addEventListener('click', function () {
+        show(1);
+    });
+
+    document.querySelector('#prev' + suffix).addEventListener('click', function () {
+        show(-1);
+    });
+}
+
+createSlider('', [
+    'Mozaker/Mozaker.png',
+    'Mozaker/Mozaker1.png',
+    'Mozaker/Mozaker2.png',
+    'Mozaker/Mozaker3.png',
+    'Mozaker/Mozaker4.png'
+], 'Mozaker');
+
+createSlider('2', [
+    'WoodStore/woodstore1.png',
+    'WoodStore/woodstore2.png',
+    'WoodStore/woodstore3.png'
+], 'Wood store');
+
+const toggle = document.querySelector('#theme-button');
+const box = document.createElement('div');
+const canvas = document.createElement('canvas');
+const pen = canvas.getContext('2d');
+
+box.className = 'theme-switch';
+toggle.before(box);
+box.append(toggle, canvas);
+canvas.width = 96;
+canvas.height = 96;
+pen.scale(4, 4);
+
+const sun = [];
+const moon = [];
+
+for (let x = 9; x <= 15; x += 1.5) {
+    for (let y = 9; y <= 15; y += 1.5) {
+        sun.push([x, y]);
+    }
+}
+
+for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    for (let r = 7; r <= 10; r += 1.5) {
+        sun.push([12 + Math.cos(angle) * r, 12 + Math.sin(angle) * r]);
+    }
+}
+
+for (let x = 3; x <= 21; x += 1.3) {
+    for (let y = 3; y <= 21; y += 1.3) {
+        if (Math.hypot(x - 11, y - 13) <= 8 && Math.hypot(x - 16, y - 9) > 6.5) {
+            moon.push([x, y]);
+        }
+    }
+}
+
+moon.push([19, 3], [19, 4.5], [19, 6], [17.5, 4.5], [20.5, 4.5]);
+
+const total = Math.max(sun.length, moon.length);
+
+function draw(from, to, progress) {
+    const spread = Math.sin(progress * Math.PI) * 4;
+    pen.clearRect(0, 0, 24, 24);
+    pen.fillStyle = document.body.classList.contains('dark') ? '#f2f0e8' : '#4a4a46';
+
+    for (let i = 0; i < total; i++) {
+        const a = from[i % from.length];
+        const b = to[i % to.length];
+        const x = a[0] + (b[0] - a[0]) * progress + Math.sin(i * 7) * spread;
+        const y = a[1] + (b[1] - a[1]) * progress + Math.cos(i * 5) * spread;
+        pen.fillRect(x - 0.6, y - 0.6, 1.2, 1.2);
+    }
+}
+
+function morph() {
+    const dark = document.body.classList.contains('dark');
+    const start = performance.now();
+
+    function step(now) {
+        const progress = Math.max(0, Math.min((now - start) / 500, 1));
+        draw(dark ? sun : moon, dark ? moon : sun, progress);
+        if (progress < 1) requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+}
+
+toggle.addEventListener('click', morph);
+draw(sun, sun, 1);
+
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const hero = document.querySelector('#about');
+    const sliders = document.querySelectorAll('#projects .slider');
+    const texts = document.querySelectorAll('#projects h3 + p');
+    const titles = document.querySelectorAll('#projects h2, #projects h3');
+
+    texts.forEach(function (text) {
+        const words = text.textContent.trim().split(/\s+/);
+        text.textContent = '';
+
+        words.forEach(function (word) {
+            const span = document.createElement('span');
+            span.className = 'word';
+            span.textContent = word;
+            text.append(span, ' ');
+        });
+    });
+
+    const watcher = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            entry.target.classList.toggle('seen', entry.isIntersecting);
+        });
+    });
+
+    titles.forEach(function (title) {
+        title.classList.add('rise');
+        watcher.observe(title);
+    });
+
+    function update() {
+        const screen = window.innerHeight;
+        const moved = Math.min(window.scrollY, hero.offsetHeight);
+        const wide = window.innerWidth > 800;
+
+        hero.style.transform = 'translateY(' + moved * 0.45 + 'px)';
+        hero.style.opacity = 1 - moved / hero.offsetHeight;
+
+        sliders.forEach(function (slider) {
+            const box = slider.parentElement.getBoundingClientRect();
+            const offset = (box.top + box.height / 2 - screen / 2) * 0.12;
+            slider.style.transform = wide ? 'translateY(' + offset + 'px)' : '';
+        });
+
+        texts.forEach(function (text) {
+            const top = text.getBoundingClientRect().top;
+            const end = window.scrollY + screen >= document.documentElement.scrollHeight - 4;
+            const progress = end ? 1 : (screen * 0.9 - top) / (screen * 0.4);
+            const words = text.querySelectorAll('.word');
+
+            words.forEach(function (word, index) {
+                word.classList.toggle('lit', index < progress * words.length);
+            });
+        });
+    }
+
+    let waiting = false;
+
+    function request() {
+        if (waiting) return;
+        waiting = true;
+
+        requestAnimationFrame(function () {
+            update();
+            waiting = false;
+        });
+    }
+
+    window.addEventListener('scroll', request, { passive: true });
+    window.addEventListener('resize', request);
+    update();
+}
+
+const loginBox = document.querySelector('#login');
+const loginStatus = document.querySelector('#login-status');
+const signupForm = document.querySelector('#signup-form');
+const wallTrack = document.querySelector('#wall-track');
+const wallImages = [
+    'Mozaker/Mozaker.png',
+    'WoodStore/woodstore1.png',
+    'Mozaker/Mozaker2.png',
+    'WoodStore/woodstore2.png',
+    'Mozaker/Mozaker3.png',
+    'WoodStore/woodstore3.png',
+    'Mozaker/Mozaker4.png'
+];
+
+for (let i = 0; i < 72; i++) {
+    const tile = document.createElement('img');
+    tile.src = wallImages[(i % 36) % wallImages.length];
+    tile.alt = '';
+    wallTrack.append(tile);
+}
+
+function hasAccount() {
+    try {
+        return localStorage.getItem('portfolio-user') !== null;
+    } catch (error) {
+        return false;
+    }
+}
+
+let registered = hasAccount();
+
+if (!registered) {
+    loginBox.showModal();
+}
+
+loginBox.addEventListener('cancel', function (event) {
+    event.preventDefault();
+});
+
+loginBox.addEventListener('close', function () {
+    if (!registered) loginBox.showModal();
+});
+
+document.querySelector('#google-button').addEventListener('click', function () {
+    loginStatus.textContent = 'Google sign-in is coming later.';
+});
+
+const SUPABASE_URL = 'https://eluzypgveidydpzrkxhc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_h8nNTkAvjS0HbjYbQ-qoqw_qM3k1ldC';
+
+let db = null;
+if (SUPABASE_URL && SUPABASE_KEY && window.supabase) {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+async function saveToSupabase(username, email, password) {
+    const user = { email: email, password: password };
+    let { data, error } = await db.auth.signUp(user);
+
+    if (error && error.code === 'user_already_exists') {
+        ({ data, error } = await db.auth.signInWithPassword(user));
+    }
+
+    if (error && error.status === 429) return 'Too many attempts. Try again in a few minutes.';
+    if (error || !data.session) return 'Could not sign in. Check your details.';
+
+    const saved = await db.from('logins').insert({ username: username });
+    if (saved.error) console.error(saved.error);
+    return '';
+}
+
+signupForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const button = signupForm.querySelector('button');
+    const { username, email, password } = signupForm.elements;
+    const name = username.value.trim();
+
+    if (name.length < 3 || name.length > 30) {
+        loginStatus.textContent = 'Username must be 3-30 characters.';
+        return;
+    }
+
+    if (db) {
+        button.disabled = true;
+        loginStatus.textContent = 'Please wait...';
+        const problem = await saveToSupabase(name, email.value, password.value);
+        button.disabled = false;
+
+        if (problem) {
+            loginStatus.textContent = problem;
+            return;
+        }
+    }
+
+    try {
+        localStorage.setItem('portfolio-user', name);
+    } catch (error) {
+        console.error(error);
+    }
+
+    registered = true;
+    signupForm.reset();
+    loginBox.close();
+});
