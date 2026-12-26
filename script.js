@@ -244,10 +244,6 @@ loginBox.addEventListener('close', function () {
     if (!registered) loginBox.showModal();
 });
 
-document.querySelector('#google-button').addEventListener('click', function () {
-    loginStatus.textContent = 'Google sign-in is coming later.';
-});
-
 const SUPABASE_URL = 'https://eluzypgveidydpzrkxhc.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h8nNTkAvjS0HbjYbQ-qoqw_qM3k1ldC';
 
@@ -259,12 +255,15 @@ if (SUPABASE_URL && SUPABASE_KEY && window.supabase) {
 async function saveToSupabase(username, email, password) {
     const user = { email: email, password: password };
     let { data, error } = await db.auth.signUp(user);
+    let emailExists = false;
 
     if (error && error.code === 'user_already_exists') {
+        emailExists = true;
         ({ data, error } = await db.auth.signInWithPassword(user));
     }
 
     if (error && error.status === 429) return 'Too many attempts. Try again in a few minutes.';
+    if (emailExists && error) return 'This email already exists. Check your password.';
     if (error || !data.session) return 'Could not sign in. Check your details.';
 
     const saved = await db.from('logins').insert({ username: username });
@@ -305,4 +304,16 @@ signupForm.addEventListener('submit', async function (event) {
     registered = true;
     signupForm.reset();
     loginBox.close();
+});
+
+document.querySelectorAll('.ticker ul').forEach(function (list) {
+    const items = Array.from(list.children);
+
+    for (let copy = 1; copy < 6; copy++) {
+        items.forEach(function (item) {
+            const clone = item.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            list.append(clone);
+        });
+    }
 });
