@@ -1370,3 +1370,24 @@ footer a:focus-visible,
         padding-top: 64px;
     }
 }
+
+
+footer .footer-bottom a,
+footer .footer-mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+@media (max-width: 360px) {
+    footer .footer-bottom nav {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    footer .footer-bottom nav a {
+        margin: 0;
+    }
+}
