@@ -369,13 +369,19 @@ header nav {
 }
 
 #about::after {
-    content: '';
+    content: 'A';
     position: absolute;
     right: 9vw;
     bottom: 0;
     width: min(32vw, 56vh);
     aspect-ratio: 4 / 5;
-    background: url("me.svg") center / cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(#4a5cf0, #1b2ac9);
+    color: #fff;
+    font-family: "Bebas Neue", sans-serif;
+    font-size: min(20vw, 32vh);
     border-radius: 999px 999px 0 0;
 }
 
@@ -1389,5 +1395,26 @@ footer .footer-mail {
 
     footer .footer-bottom nav a {
         margin: 0;
+    }
+}
+
+header nav a,
+#projects article > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+#skip-login {
+    align-self: center;
+    min-height: 44px;
+    background: transparent;
+    color: inherit;
+    text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+    #about::after {
+        font-size: 34vw;
     }
 }

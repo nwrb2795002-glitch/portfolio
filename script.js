@@ -258,7 +258,25 @@ function morph() {
 }
 
 toggle.addEventListener('click', morph);
-draw(sun, sun, 1);
+toggle.addEventListener('click', function () {
+    try {
+        localStorage.setItem('portfolio-theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+try {
+    if (localStorage.getItem('portfolio-theme') === 'dark') {
+        document.body.classList.add('dark');
+        toggle.textContent = 'Light mode';
+    }
+} catch (error) {
+    console.error(error);
+}
+
+const start = document.body.classList.contains('dark') ? moon : sun;
+draw(start, start, 1);
 
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const hero = document.querySelector('#about');
@@ -377,8 +395,8 @@ loginBox.addEventListener('close', function () {
     if (!registered) loginBox.showModal();
 });
 
-const SUPABASE_URL = 'https://eluzypgveidydpzrkxhc.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_h8nNTkAvjS0HbjYbQ-qoqw_qM3k1ldC';
+const SUPABASE_URL = 'https://utceoqptkwrhapmqswwb.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_87fIhOoQQXWaiWy5uVBcPw_OzvstIdv';
 
 let db = null;
 if (SUPABASE_URL && SUPABASE_KEY && window.supabase) {
@@ -397,12 +415,24 @@ async function saveToSupabase(username, email, password) {
 
     if (error && error.status === 429) return 'Too many attempts. Try again in a few minutes.';
     if (emailExists && error) return 'This email already exists. Check your password.';
-    if (error || !data.session) return 'Could not sign in. Check your details.';
+    if (error) return error.message;
+    if (!data.session) return 'Check your email to confirm your account, or continue without one.';
 
     const saved = await db.from('logins').insert({ username: username });
     if (saved.error) console.error(saved.error);
     return '';
 }
+
+document.querySelector('#skip-login').addEventListener('click', function () {
+    try {
+        localStorage.setItem('portfolio-user', 'guest');
+    } catch (error) {
+        console.error(error);
+    }
+
+    registered = true;
+    loginBox.close();
+});
 
 signupForm.addEventListener('submit', async function (event) {
     event.preventDefault();
