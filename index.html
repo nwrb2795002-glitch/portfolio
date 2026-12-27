@@ -77,28 +77,85 @@
         <p>An Arabic online store for handmade wooden furniture. Browse the pieces, add them to your cart, or choose the size of your own table.</p>
         <a href="https://nwrb2795002-glitch.github.io/Wood-Store/">Visit the store</a>
     </article>
+
+    <article>
+        <div class="slider">
+            <img id="slide3" src="Barbershop/barbershop1.png" alt="Barbershop screenshot 1">
+            <button type="button" id="prev3" aria-label="Previous image">‹</button>
+            <button type="button" id="next3" aria-label="Next image">›</button>
+        </div>
+        <p id="counter3">1 / 5</p>
+
+        <h3 class="Barbershop">Al-Moallem Barbershop</h3>
+        <p>An Arabic booking and management system for a barbershop. Customers book a time or join the queue, and the owner runs bookings, the cashier and reports from one place.</p>
+        <a href="https://beta-calendars-firms-specifies.trycloudflare.com">Visit the barbershop</a>
+    </article>
 </section>
 
     <section id="contact">
-        <h2>Contact</h2>
-        <form id="contact-form">
-        <label for="name">Name</label>
-        <input type="text" id="name" name="name" required>
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" required>
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" required></textarea>
-        <button type="submit">Send by email</button>
-        <p id="form-status"></p>
+        <div class="contact-intro">
+            <h2>Contact</h2>
+            <p>Tell me what you want to build. A few lines are enough to start.</p>
+        </div>
+
+        <form id="contact-form" novalidate>
+            <div class="field-row">
+                <div class="field">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" autocomplete="name" maxlength="60" aria-describedby="name-error" required>
+                    <p class="field-error" id="name-error"></p>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" autocomplete="email" maxlength="100" aria-describedby="email-error" required>
+                    <p class="field-error" id="email-error"></p>
+                </div>
+            </div>
+
+            <fieldset class="topics">
+                <legend>What do you need?</legend>
+                <label><input type="radio" name="topic" value="Website" checked><span>Website</span></label>
+                <label><input type="radio" name="topic" value="Online store"><span>Online store</span></label>
+                <label><input type="radio" name="topic" value="Booking system"><span>Booking system</span></label>
+                <label><input type="radio" name="topic" value="Something else"><span>Something else</span></label>
+            </fieldset>
+
+            <div class="field">
+                <div class="field-head">
+                    <label for="message">Message</label>
+                    <span id="message-count" aria-hidden="true">0 / 1000</span>
+                </div>
+                <textarea id="message" name="message" rows="5" maxlength="1000" placeholder="What is the project, and when do you need it?" aria-describedby="message-error" required></textarea>
+                <p class="field-error" id="message-error"></p>
+            </div>
+
+            <button type="submit" class="send-button">Send message</button>
+
+            <div class="send-options">
+                <button type="button" id="send-gmail">Open in Gmail</button>
+                <button type="button" id="copy-message">Copy message</button>
+            </div>
+
+            <p id="form-status" role="status"></p>
         </form>
     </section>
     </main>
     <footer>
     <h2>Let’s work together</h2>
-    <a class="footer-mail" href="mailto:abdallahnoureldin10@gmail.com">abdallahnoureldin10@gmail.com</a>
+
+    <div class="footer-contact">
+        <a class="footer-mail" href="mailto:abdallahnoureldin10@gmail.com">abdallahnoureldin10@gmail.com</a>
+        <button type="button" id="copy-email">Copy email</button>
+    </div>
 
     <div class="footer-bottom">
         <p>Dev by Abdallah, 2026</p>
+        <nav aria-label="Footer">
+            <a href="#about">About</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
+        </nav>
         <a href="#about">Back to top</a>
     </div>
     </footer>

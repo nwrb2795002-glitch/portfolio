@@ -1,16 +1,139 @@
-const form = document.querySelector('#contact-form');
+const contactForm = document.querySelector('#contact-form');
 const statusText = document.querySelector('#form-status');
+const messageCount = document.querySelector('#message-count');
+const address = 'abdallahnoureldin10@gmail.com';
+const draftFields = ['name', 'email', 'topic', 'message'];
 
-form.addEventListener('submit', function (event) {
+const errorMessages = {
+    name: 'Please write your name.',
+    email: 'Please write a valid email address.',
+    message: 'Please write your message.'
+};
+
+function checkField(field) {
+    const valid = field.value.trim() !== '' && field.validity.valid;
+    field.setAttribute('aria-invalid', String(!valid));
+    document.querySelector('#' + field.name + '-error').textContent = valid ? '' : errorMessages[field.name];
+    return valid;
+}
+
+function checkForm() {
+    const invalid = Object.keys(errorMessages)
+        .map(function (name) {
+            return contactForm.elements[name];
+        })
+        .filter(function (field) {
+            return !checkField(field);
+        });
+
+    if (invalid.length) {
+        statusText.textContent = '';
+        invalid[0].focus();
+    }
+
+    return invalid.length === 0;
+}
+
+function readMessage() {
+    const { name, email, topic, message } = contactForm.elements;
+
+    return {
+        subject: topic.value + ' request from ' + name.value.trim(),
+        body: message.value.trim() + '\n\n' + name.value.trim() + '\n' + email.value.trim()
+    };
+}
+
+function updateCount() {
+    const message = contactForm.elements.message;
+    messageCount.textContent = message.value.length + ' / ' + message.maxLength;
+}
+
+function saveDraft() {
+    const draft = {};
+
+    draftFields.forEach(function (name) {
+        draft[name] = contactForm.elements[name].value;
+    });
+
+    try {
+        localStorage.setItem('portfolio-draft', JSON.stringify(draft));
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function loadDraft() {
+    try {
+        const draft = JSON.parse(localStorage.getItem('portfolio-draft'));
+
+        if (!draft) return;
+
+        draftFields.forEach(function (name) {
+            if (draft[name]) contactForm.elements[name].value = draft[name];
+        });
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+async function copyText(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch (error) {
+        console.error(error);
+        return false;
+    }
+}
+
+contactForm.addEventListener('submit', function (event) {
     event.preventDefault();
-    const { name, email, message } = form.elements;
-    const subject = encodeURIComponent('Portfolio message from ' + name.value.trim());
-    const body = encodeURIComponent(message.value.trim() + '\n\n' + name.value.trim() + '\n' + email.value.trim());
-    const address = 'abdallahnoureldin10@gmail.com';
+    if (!checkForm()) return;
 
-    window.location.href = 'mailto:' + address + '?subject=' + subject + '&body=' + body;
-    statusText.textContent = 'Press send in your email app. If it did not open, write to ' + address;
+    const { subject, body } = readMessage();
+    window.location.href = 'mailto:' + address + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    statusText.textContent = 'Press send in your email app. Nothing opened? Use Gmail or copy the message.';
 });
+
+document.querySelector('#send-gmail').addEventListener('click', function () {
+    if (!checkForm()) return;
+
+    const { subject, body } = readMessage();
+    const query = new URLSearchParams({ view: 'cm', fs: '1', to: address, su: subject, body: body });
+    window.open('https://mail.google.com/mail/?' + query, '_blank', 'noopener');
+    statusText.textContent = 'Press send in the Gmail tab.';
+});
+
+document.querySelector('#copy-message').addEventListener('click', async function () {
+    if (!checkForm()) return;
+
+    const { subject, body } = readMessage();
+    const copied = await copyText(subject + '\n\n' + body);
+    statusText.textContent = copied ? 'Message copied. Send it to ' + address : 'Could not copy. Write to ' + address;
+});
+
+const copyEmailButton = document.querySelector('#copy-email');
+let copyTimer;
+
+copyEmailButton.addEventListener('click', async function () {
+    const copied = await copyText(address);
+    copyEmailButton.textContent = copied ? 'Copied' : 'Copy failed';
+    clearTimeout(copyTimer);
+
+    copyTimer = setTimeout(function () {
+        copyEmailButton.textContent = 'Copy email';
+    }, 2000);
+});
+
+contactForm.addEventListener('input', function (event) {
+    if (event.target.getAttribute('aria-invalid') === 'true') checkField(event.target);
+    statusText.textContent = '';
+    updateCount();
+    saveDraft();
+});
+
+loadDraft();
+updateCount();
 
 const themeButton = document.querySelector('#theme-button');
 
@@ -58,6 +181,14 @@ createSlider('2', [
     'WoodStore/woodstore2.png',
     'WoodStore/woodstore3.png'
 ], 'Wood store');
+
+createSlider('3', [
+    'Barbershop/barbershop1.png',
+    'Barbershop/barbershop2.png',
+    'Barbershop/barbershop3.png',
+    'Barbershop/barbershop4.png',
+    'Barbershop/barbershop5.png'
+], 'Barbershop');
 
 const toggle = document.querySelector('#theme-button');
 const box = document.createElement('div');
@@ -132,8 +263,8 @@ draw(sun, sun, 1);
 if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const hero = document.querySelector('#about');
     const sliders = document.querySelectorAll('#projects .slider');
-    const texts = document.querySelectorAll('#projects h3 + p');
-    const titles = document.querySelectorAll('#projects h2, #projects h3');
+    const texts = document.querySelectorAll('#projects h3 + p, .contact-intro p');
+    const titles = document.querySelectorAll('#projects h2, #projects h3, .contact-intro h2, #contact-form, footer h2, .footer-contact');
 
     texts.forEach(function (text) {
         const words = text.textContent.trim().split(/\s+/);
@@ -212,7 +343,9 @@ const wallImages = [
     'WoodStore/woodstore2.png',
     'Mozaker/Mozaker3.png',
     'WoodStore/woodstore3.png',
-    'Mozaker/Mozaker4.png'
+    'Mozaker/Mozaker4.png',
+    'Barbershop/barbershop1.png',
+    'Barbershop/barbershop2.png'
 ];
 
 for (let i = 0; i < 72; i++) {
